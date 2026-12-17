@@ -7,9 +7,11 @@ import interpreter.model.exp.IExp;
 import interpreter.model.value.BoolValue;
 import interpreter.model.value.IValue;
 
+import java.util.Optional;
+
 public record WhileStmt(IExp cond, IStmt body) implements IStmt {
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
         IValue condVal = cond.eval(state.getSymTable(), state.getHeap());
         if (!(condVal instanceof BoolValue(boolean val))) {
             throw new StatementException("while: condition " + cond + " is not a boolean");
@@ -19,7 +21,7 @@ public record WhileStmt(IExp cond, IStmt body) implements IStmt {
             stack.push(this);
             stack.push(body);
         }
-        return state;
+        return Optional.empty();
     }
 
     @Override

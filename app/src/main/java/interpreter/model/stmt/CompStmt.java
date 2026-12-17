@@ -1,13 +1,17 @@
 package interpreter.model.stmt;
 
+import interpreter.exceptions.MyException;
 import interpreter.model.PrgState;
+
+import java.util.Optional;
 
 public record CompStmt(IStmt first, IStmt second) implements IStmt {
     @Override
-    public PrgState execute(PrgState state) {
-        state.getExeStack().push(second);
-        state.getExeStack().push(first);
-        return state;
+    public Optional<PrgState> execute(PrgState state) throws MyException {
+        var stack = state.getExeStack();
+        stack.push(second);
+        stack.push(first);
+        return Optional.empty();
     }
 
     @Override

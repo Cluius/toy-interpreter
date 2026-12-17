@@ -5,41 +5,36 @@ import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
 import interpreter.model.exp.IExp;
 import interpreter.model.type.IntType;
+import interpreter.model.value.IValue;
 import interpreter.model.value.IntValue;
 import interpreter.model.value.StringValue;
 
-import java.io.BufferedReader;
 import java.io.IOException;
+import java.util.Optional;
 
 public record ReadFileStmt(IExp exp, String varName) implements IStmt {
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
         var symTable = state.getSymTable();
-        if (!symTable.isDefined(varName)) {
-            throw new StatementException("readFile: variable " + varName + " is not declared");
+        if (!symTable.isDefined(varName) || !symTable.lookup(varName).getType().equals(new IntType())) {
+            throw new StatementException("readFile: " + varName + " is not declared as int");
         }
-        if (!symTable.lookup(varName).getType().equals(new IntType())) {
-            throw new StatementException("readFile: variable " + varName + " is not of type int");
-        }
-        if (!(exp.eval(symTable,state.getHeap()) instanceof StringValue fileName)) {
+        IValue val = exp.eval(symTable, state.getHeap());
+        if (!(val instanceof StringValue sv)) {
             throw new StatementException("readFile: " + exp + " is not a string");
         }
         var fileTable = state.getFileTable();
-        if (!fileTable.isDefined(fileName)) {
-            throw new StatementException("readFile: file " + fileName + " is not open");
+        if (!fileTable.isDefined(sv)) {
+            throw new StatementException("readFile: file " + sv.val() + " is not open");
         }
-
-        BufferedReader reader = fileTable.lookup(fileName);
         try {
-            String line = reader.readLine();
-            int val = (line == null) ? 0 : Integer.parseInt(line.strip());
-            symTable.update(varName, new IntValue(val));
-        } catch (IOException e) {
-            throw new StatementException("readFile: I/O error reading " + fileName + ": " + e.getMessage());
-        } catch (NumberFormatException e) {
-            throw new StatementException("readFile: invalid integer format in " + fileName);
+            String line = fileTable.lookup(sv).readLine();
+            int number = (line == null) ? 0 : Integer.parseInt(line.trim());
+            symTable.update(varName, new IntValue(number));
+        } catch (IOException | NumberFormatException e) {
+            throw new StatementException("readFile: error reading " + sv.val() + ": " + e.getMessage());
         }
-        return state;
+        return Optional.empty();
     }
 
     @Override
