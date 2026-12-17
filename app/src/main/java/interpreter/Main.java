@@ -23,22 +23,20 @@ public class Main {
                 Examples.EX7,
                 Examples.EX8,
                 Examples.EX9,
-                Examples.EX10
+                Examples.EX10,
+                Examples.EX11
         );
+
         TextMenu menu = new TextMenu();
         menu.addCommand(new ExitCommand("0", "exit"));
-
         for (int i = 0; i < programs.size(); i++) {
-            IStmt program = programs.get(i);
-            var repo = new Repository(PrgState.of(program), "log" + (i + 1) + ".txt");
+            int num = i + 1;
+            IStmt stmt = programs.get(i);
+            PrgState state = PrgState.of(stmt);
+            var repo = new Repository(state, "log" + num + ".txt");
             var controller = new Controller(repo, true);
-            menu.addCommand(new RunExampleCommand(
-                    String.valueOf(i + 1),
-                    program.toString(),
-                    controller
-            ));
+            menu.addCommand(new RunExampleCommand(String.valueOf(num), stmt.toString(), controller));
         }
-
         menu.show();
     }
 }
