@@ -1,12 +1,10 @@
 package interpreter.model.stmt;
 
 import interpreter.controller.Controller;
-import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
 import interpreter.model.exp.*;
 import interpreter.model.type.IntType;
-import interpreter.model.value.BoolValue;
 import interpreter.model.value.IntValue;
 import interpreter.repository.Repository;
 import org.junit.jupiter.api.Test;
@@ -21,7 +19,7 @@ class WhileStmtTest {
     @TempDir
     Path dir;
 
-    private PrgState run(IStmt program) throws MyException {
+    private PrgState run(IStmt program) throws Exception {
         PrgState state = PrgState.of(program);
         var repo = new Repository(state, dir.resolve("log.txt").toString());
         new Controller(repo, false).allStep();
@@ -29,7 +27,7 @@ class WhileStmtTest {
     }
 
     @Test
-    void loopRunsZeroTimesWhenConditionIsInitiallyFalse() throws MyException {
+    void loopRunsZeroTimesWhenConditionIsInitiallyFalse() throws Exception {
         IStmt program = new CompStmt(
                 new VarDeclStmt("v", new IntType()),
                 new CompStmt(
@@ -49,7 +47,7 @@ class WhileStmtTest {
     }
 
     @Test
-    void loopRunsOnceAndMultipleTimes() throws MyException {
+    void loopRunsOnceAndMultipleTimes() throws Exception {
         IStmt program = new CompStmt(
                 new VarDeclStmt("v", new IntType()),
                 new CompStmt(

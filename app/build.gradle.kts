@@ -1,5 +1,6 @@
 plugins {
     application
+    id("org.openjfx.javafxplugin") version "0.1.0"
 }
 
 repositories {
@@ -17,8 +18,13 @@ java {
     }
 }
 
+javafx {
+    version = "25" // Change to "21" if you switch the toolchain above to 21
+    modules("javafx.controls", "javafx.fxml")
+}
+
 application {
-    mainClass = "interpreter.Main"
+    mainClass = "interpreter.Main" // Keep "interpreter.Main" if your entry point is there instead
 }
 
 tasks.named<JavaExec>("run") {
